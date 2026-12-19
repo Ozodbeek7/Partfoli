@@ -1611,3 +1611,12 @@ a.tile:hover {
         transform: none;
     }
 }
+
+/* Monogram in place of a photo */
+.hero-portrait:not(.has-photo) {
+    align-items: center;
+}
+
+.hero-portrait:not(.has-photo) .portrait-mono {
+    padding-bottom: 0;
+}
