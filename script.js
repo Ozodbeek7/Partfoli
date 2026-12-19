@@ -21,8 +21,12 @@ const translations = {
     'nav-languages': 'Tillar',
     'nav-projects': 'Loyihalar',
     'nav-contact': 'Aloqa',
+    'back-to-top': 'Yuqoriga',
+    'filter-all': 'Barchasi',
+    'filter-web': 'Veb-saytlar',
+    'filter-bots': 'Telegram botlar',
     'hero-greeting': 'Salom, men',
-    'hero-age': '16 yoshda',
+    'hero-age': '17 yoshda',
     'hero-title-text': 'Full stack dasturchi',
     'hero-description': 'IT Park talabasi va maktab o\'quvchisi. Python, HTML, CSS, Web Design va Backend yo\'nalishlarida ishlayman. Telegram botlar, vebsaytlar va dasturlar yaratish bilan shug\'ullanaman.',
     'hero-view-projects': 'Loyihalarimni ko\'ring',
@@ -137,8 +141,12 @@ const translations = {
     'nav-languages': 'Languages',
     'nav-projects': 'Projects',
     'nav-contact': 'Contact',
+    'back-to-top': 'Back to top',
+    'filter-all': 'All',
+    'filter-web': 'Websites',
+    'filter-bots': 'Telegram bots',
     'hero-greeting': 'Hello, I am',
-    'hero-age': '16 years old',
+    'hero-age': '17 years old',
     'hero-title-text': 'Full Stack Developer',
     'hero-description': 'IT Park student and school student. I work with Python, HTML, CSS, Web Design and Backend. I build Telegram bots, websites and applications.',
     'hero-view-projects': 'View my projects',
@@ -253,8 +261,12 @@ const translations = {
     'nav-languages': 'Языки',
     'nav-projects': 'Проекты',
     'nav-contact': 'Контакты',
+    'back-to-top': 'Наверх',
+    'filter-all': 'Все',
+    'filter-web': 'Сайты',
+    'filter-bots': 'Telegram-боты',
     'hero-greeting': 'Привет, я',
-    'hero-age': '16 лет',
+    'hero-age': '17 лет',
     'hero-title-text': 'Full Stack Разработчик',
     'hero-description': 'Студент IT Park и школьник. Работаю с Python, HTML, CSS, Web Design и Backend. Создаю Telegram-ботов, сайты и приложения.',
     'hero-view-projects': 'Посмотреть мои проекты',
@@ -386,6 +398,8 @@ function initializeApp() {
   initializeMobileMenu();
   initializeSmoothScrolling();
   initializeScrollAnimations();
+  initializeHeaderScroll();
+  initializeProjectFilter();
   initializeContactForm();
   initializeTypingAnimation();
   updateLanguage(currentLanguage);
@@ -679,40 +693,48 @@ function updateActiveNavOnScroll() {
 
 // ===== SCROLL ANIMATIONS =====
 function initializeScrollAnimations() {
-  const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  };
-  
+  const items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('animate-in'));
+    return;
+  }
+  document.documentElement.classList.add('js');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('animate-in');
+        observer.unobserve(entry.target);
       }
     });
-  }, observerOptions);
-  
-  // Observe elements for animation
-  const animateElements = document.querySelectorAll(
-    '.hero-text, .hero-visual, .timeline-item, .certificate-card, .skill-group, .project-card, .projects-tech-section, .contact-item'
-  );
-  
-  animateElements.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(el);
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  items.forEach(el => observer.observe(el));
+}
+
+// ===== HEADER ON SCROLL =====
+function initializeHeaderScroll() {
+  const onScroll = () => {
+    elements.header.classList.toggle('scrolled', window.scrollY > 40);
+  };
+  window.addEventListener('scroll', throttle(onScroll, 50));
+  onScroll();
+}
+
+// ===== PROJECT FILTER =====
+function initializeProjectFilter() {
+  const buttons = document.querySelectorAll('.filter');
+  const projects = document.querySelectorAll('.project');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter;
+      buttons.forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      projects.forEach(p => {
+        p.classList.toggle('is-hidden', cat !== 'all' && p.dataset.cat !== cat);
+      });
+    });
   });
-  
-  // Add animation classes
-  const style = document.createElement('style');
-  style.textContent = `
-    .animate-in {
-      opacity: 1 !important;
-      transform: translateY(0) !important;
-    }
-  `;
-  document.head.appendChild(style);
 }
 
 // ===== CONTACT FORM =====
